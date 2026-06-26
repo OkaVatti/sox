@@ -1,102 +1,106 @@
-class Sox::Request
-  property buffer : Bytes
+# src/request.cr
+#
+# Client‑side request executor for both SOCKS4 and SOCKS5.
 
-  def initialize(addr : String, port : Int = 80, version : UInt8 = V5, command : COMMAND = COMMAND::CONNECT)
-    if addr.scan(/[a-zA-Z]/).size > 0
-      @buffer = Bytes.new(addr.size + 7)
-      @buffer[3] = ADDR_TYPE::DOMAIN.value
-      @buffer[4] = addr.to_slice.size.to_u8
-      addr.to_slice.copy_to(@buffer[5, addr.to_slice.size])
-    else
-      ip_address = Socket::IPAddress.new(addr, port)
-      case ip_address.family
-      when Family::INET
-        @buffer = Bytes.new(10)
-        @buffer[3] = ADDR_TYPE::IPV4.value
-        ip_address.address.split(".").each_with_index { |b, i|
-          @buffer[4 + i] = b.to_u8
-        }
-      when Family::INET6
-        @buffer = Bytes.new(22)
-        @buffer[3] = ADDR_TYPE::IPV6.value
-        {% if flag?(:darwin) || flag?(:openbsd) || flag?(:freebsd) %}
-          ip_address.@addr6.not_nil!.__u6_addr.__u6_addr8.to_slice.copy_to @buffer[4, 16]
-        {% elsif flag?(:linux) && flag?(:musl) %}
-          ip_address.@addr6.not_nil!.__in6_union.__s6_addr.to_slice.copy_to @buffer[4, 16]
-        {% elsif flag?(:linux) %}
-          ip_address.@addr6.not_nil!.__in6_u.__u6_addr8.to_slice.copy_to @buffer[4, 16]
-        {% else %}
-          {% raise "Unsupported platform" %}
-        {% end %}
-      else
-        raise "invalid addr type for Sox::Request"
+require "socket"
+require "./sox"
+require "./socks4"
+require "./socks5"
+
+module Sox
+  class Request
+    getter socket : TCPSocket?
+    getter response : V5::Response | V4::Response | Nil
+    getter version : UInt8
+
+    def initialize(@version : UInt8 = VERSION_5,
+                   @address : String? = nil,
+                   @port : UInt16? = nil,
+                   @command : Command = Command::Connect,
+                   @username : String? = nil,
+                   @password : String? = nil,
+                   @user_id : String = "")
+    end
+
+    def execute(proxy_host : String, proxy_port : Int32) : V5::Response | V4::Response
+      sock = TCPSocket.new(proxy_host, proxy_port)
+      @socket = sock
+      begin
+        if @version == VERSION_4
+          negotiate_v4
+        else
+          negotiate_v5
+        end
+      ensure
+        # For CONNECT, keep socket open; for others, caller manages.
       end
     end
 
-    # Set Socks version
-    @buffer[0] = version
-
-    # Set Socks command
-    @buffer[1] = command.value
-
-    # Set port
-    IO::ByteFormat::NetworkEndian.encode(
-      port.to_u16, @buffer.[@buffer.size - 2, 2].to_slice
-    )
-  end
-
-  def version
-    buffer[0]
-  end
-
-  def reply
-    COMMAND.from_value?(buffer[1])
-  end
-
-  def addr_type=(addr_type new_addr_type : Symbol = :ipv4)
-    case new_addr_type
-    when :ipv4
-      buffer[3] = ADDR_TYPE::IPV4
-    when :ipv6
-      buffer[3] = ADDR_TYPE::IPV6
-    when :domain
-      buffer[3] = ADDR_TYPE::DOMAIN
+    private def negotiate_v4
+      io = @socket.not_nil!
+      req = V4::Request.new(@command, @address.not_nil!, @port.not_nil!, @user_id || "")
+      io.write(req.to_bytes)
+      resp = V4::Response.from_io(io)
+      @response = resp
+      unless resp.reply_code == V4ReplyCode::Granted
+        raise Error.new("SOCKS4 request failed: #{resp.reply_code}")
+      end
+      resp
     end
-    addr_type
-  end
 
-  def addr_type
-    ADDR_TYPE.from_value?(buffer[3])
-  end
+    private def negotiate_v5
+      io = @socket.not_nil!
+      methods = [AuthMethod::NoAuthentication]
+      methods << AuthMethod::UsernamePassword if @username && @password
 
-  def addr
-    case addr_type
-    when ADDR_TYPE::IPV4
-      Socket::IPAddress.new(buffer[4, 4].join("."), port.to_i32).address
-    when ADDR_TYPE::IPV6
-      new_addr = [] of Int32
-      buffer[4, 16].each_cons(9) { |slice|
-        new_addr << slice.reduce(0) { |a, i|
-          a + i
-        }
-      }
-      Socket::IPAddress.new(new_addr.join(":"), port.to_i32).address
-    when ADDR_TYPE::DOMAIN
-      String.new(buffer[5, buffer[4]])
+      io.write_byte(VERSION_5)
+      io.write_byte(methods.size.to_u8)
+      methods.each { |m| io.write_byte(m.value) }
+
+      ver = io.read_byte
+      raise ProtocolError.new("Invalid SOCKS version") if ver != VERSION_5
+      chosen = AuthMethod.new(io.read_byte.not_nil!)
+
+      case chosen
+      when .no_authentication?
+        # ok
+      when .username_password?
+        raise AuthError.new("Username/password required") unless @username && @password
+        io.write_byte(0x01_u8)
+        io.write_byte(@username.not_nil!.bytesize.to_u8)
+        io.write(@username.not_nil!.to_slice)
+        io.write_byte(@password.not_nil!.bytesize.to_u8)
+        io.write(@password.not_nil!.to_slice)
+        sub_ver = io.read_byte
+        status = io.read_byte
+        if status != 0_u8
+          raise AuthError.new("Username/password authentication failed")
+        end
+      else
+        raise AuthError.new("No acceptable authentication method")
+      end
+
+      req = V5::Request.new(@command, determine_address_type, @address.not_nil!, @port.not_nil!)
+      io.write(req.to_bytes)
+      resp = V5::Response.from_io(io)
+      @response = resp
+      unless resp.reply_code.succeeded?
+        raise Error.new("SOCKS5 request failed: #{resp.reply_code}")
+      end
+      resp
     end
-  end
 
-  def port
-    port_buffer = buffer[buffer.size - 2, 2].to_slice
-    IO::ByteFormat::NetworkEndian.decode(Int16, port_buffer)
-  end
-
-  def size
-    buffer.size
-  end
-
-  def inspect(io)
-    io << "#<Sox::Request version=#{version} reply=#{reply} "
-    io << "addr_type=#{addr_type} addr=#{addr} port=#{port}>"
+    private def determine_address_type : AddressType
+      begin
+        addr = Socket::IPAddress.new(@address.not_nil!, 0)
+        case addr.family
+        when Socket::Family::INET  then AddressType::IPv4
+        when Socket::Family::INET6 then AddressType::IPv6
+        else                            AddressType::Domain
+        end
+      rescue
+        AddressType::Domain
+      end
+    end
   end
 end

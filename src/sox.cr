@@ -1,86 +1,73 @@
+# src/sox.cr
+#
+# Common constants, enums, and exceptions for SOCKS4 and SOCKS5.
+
 require "socket"
 
+require "./socks4"
+require "./socks5"
+require "./reply"
+require "./request"
+require "./socket"
+require "./sox/client"
+require "./sox/server"
+require "./sox/udp"
+require "./sox/tcp/server"
 require "./sox/tcp/socket"
+require "./sox/udp/socket"
 
 module Sox
-  V4         = 4_u8
-  V5         = 5_u8
-  BLANK_BYTE = 0_u8
-  RESERVED   = BLANK_BYTE # # dont need to allocate more 0_u8
-  MARK_BYTE  = 255_u8
+  # SOCKS versions
+  VERSION_4 = 4_u8
+  VERSION_5 = 5_u8
 
-  enum AUTH : UInt8
-    NO_AUTHENTICATION     =   0_u8
-    GSSAPI                =   1_u8
-    USERNAME_PASSWORD     =   2_u8
-    IANA                  =   3_u8 # # X'03' to X'7F' IANA ASSIGNED
-    RESERVED              =  80_u8 # # o  X'80' to X'FE' RESERVED FOR PRIVATE METHODS
-    NO_ACCEPTABLE_METHODS = 255_u8
+  # SOCKS5 command codes (RFC 1928)
+  enum Command : UInt8
+    Connect = 0x01
+    Bind    = 0x02
+    Udp     = 0x03
   end
 
-  enum COMMAND : UInt8
-    CONNECT       = 1_u8
-    BIND          = 2_u8
-    UDP_ASSOCIATE = 3_u8
+  # SOCKS5 address types
+  enum AddressType : UInt8
+    IPv4   = 0x01
+    Domain = 0x03
+    IPv6   = 0x04
   end
 
-  enum ADDR_TYPE : UInt8
-    IPV4   = 1_u8
-    IPV6   = 4_u8
-    DOMAIN = 3_u8
+  # SOCKS5 reply codes
+  enum ReplyCode : UInt8
+    Succeeded               = 0x00
+    GeneralFailure          = 0x01
+    ConnectionNotAllowed    = 0x02
+    NetworkUnreachable      = 0x03
+    HostUnreachable         = 0x04
+    ConnectionRefused       = 0x05
+    TTLExpired              = 0x06
+    CommandNotSupported     = 0x07
+    AddressTypeNotSupported = 0x08
   end
 
-  def self.new(host : String,
-               port : Int = 80,
-               proxy_host : String = "127.0.0.1",
-               proxy_port : Int = 1080,
-               command : COMMAND = COMMAND::CONNECT,
-               reuse_port : Bool = false)
-    case command
-    when COMMAND::CONNECT
-      Sox::TCP::Socket.new(
-        host: host,
-        port: port,
-        dns_timeout: nil,
-        connect_timeout: nil,
-        proxy_host: proxy_host,
-        proxy_port: proxy_port,
-      )
-    when COMMAND::UDP_ASSOCIATE
-      socket = Sox::UDP::Socket.new
-      socket.connect host_addr, host_port
-    when COMMAND::BIND
-      Sox::TCP::Server.new(host: addr, port: port)
-    else
-      raise "invalid command type"
-    end
+  # SOCKS5 authentication methods
+  enum AuthMethod : UInt8
+    NoAuthentication = 0x00
+    GSSAPI           = 0x01
+    UsernamePassword = 0x02
+    NoAcceptable     = 0xFF
   end
 
-  def receive(max_message_size = 512) : {String, IPAddress}
-    address = nil
-    message = String.new(max_message_size) do |buffer|
-      bytes_read, sockaddr, addrlen = recvfrom(Slice.new(buffer, max_message_size))
-      address = IPAddress.from(sockaddr, addrlen)
-      {bytes_read, 0}
-    end
-    {message, address.not_nil!}
+  # SOCKS4 reply codes
+  enum V4ReplyCode : UInt8
+    Granted        = 0x5A
+    Rejected       = 0x5B
+    IdentdRequired = 0x5C
+    IdentdMismatch = 0x5D
   end
 
-  def receive(message : Bytes) : {Int32, IPAddress}
-    bytes_read, sockaddr, addrlen = recvfrom(message)
-    {bytes_read, IPAddress.from(sockaddr, addrlen)}
-  end
+  # Base exception
+  class Error < Exception; end
 
-  def tcp?
-    @command == COMMAND::CONNECT || @command == COMMAND::BIND
-  end
+  class AuthError < Error; end
 
-  def udp?
-    @command == UDP_ASSOCIATE
-  end
+  class ProtocolError < Error; end
 end
-
-require "./connection_request.cr"
-require "./connection_response.cr"
-require "./request.cr"
-require "./reply.cr"

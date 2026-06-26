@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.20.1">
+<meta name="crystal_docs.project_version" content="mother-dev">
+<meta name="crystal_docs.project_name" content="sox">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="sox">
+  <title>Sox::Client - sox mother-dev</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          sox
+        </a>
+      </h1>
+
+      <span class="project-version">
+        mother-dev
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="sox/Sox" data-name="sox">
+      <a href="../Sox.html">Sox</a>
+      
+        <ul>
+  
+  <li class=" " data-id="sox/Sox/AddressType" data-name="sox::addresstype">
+      <a href="../Sox/AddressType.html">AddressType</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/AuthError" data-name="sox::autherror">
+      <a href="../Sox/AuthError.html">AuthError</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/AuthMethod" data-name="sox::authmethod">
+      <a href="../Sox/AuthMethod.html">AuthMethod</a>
+      
+    </li>
+  
+  <li class=" current" data-id="sox/Sox/Client" data-name="sox::client">
+      <a href="../Sox/Client.html">Client</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Command" data-name="sox::command">
+      <a href="../Sox/Command.html">Command</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Error" data-name="sox::error">
+      <a href="../Sox/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/ProtocolError" data-name="sox::protocolerror">
+      <a href="../Sox/ProtocolError.html">ProtocolError</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Reply" data-name="sox::reply">
+      <a href="../Sox/Reply.html">Reply</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/ReplyCode" data-name="sox::replycode">
+      <a href="../Sox/ReplyCode.html">ReplyCode</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Request" data-name="sox::request">
+      <a href="../Sox/Request.html">Request</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Server" data-name="sox::server">
+      <a href="../Sox/Server.html">Server</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/Socket" data-name="sox::socket">
+      <a href="../Sox/Socket.html">Socket</a>
+      
+    </li>
+  
+  <li class="parent " data-id="sox/Sox/TCP" data-name="sox::tcp">
+      <a href="../Sox/TCP.html">TCP</a>
+      
+        <ul>
+  
+  <li class=" " data-id="sox/Sox/TCP/Server" data-name="sox::tcp::server">
+      <a href="../Sox/TCP/Server.html">Server</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/TCP/Socket" data-name="sox::tcp::socket">
+      <a href="../Sox/TCP/Socket.html">Socket</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="sox/Sox/UDP" data-name="sox::udp">
+      <a href="../Sox/UDP.html">UDP</a>
+      
+        <ul>
+  
+  <li class=" " data-id="sox/Sox/UDP/Relay" data-name="sox::udp::relay">
+      <a href="../Sox/UDP/Relay.html">Relay</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/UDP/Socket" data-name="sox::udp::socket">
+      <a href="../Sox/UDP/Socket.html">Socket</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="sox/Sox/V4" data-name="sox::v4">
+      <a href="../Sox/V4.html">V4</a>
+      
+        <ul>
+  
+  <li class=" " data-id="sox/Sox/V4/Request" data-name="sox::v4::request">
+      <a href="../Sox/V4/Request.html">Request</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/V4/Response" data-name="sox::v4::response">
+      <a href="../Sox/V4/Response.html">Response</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/V4ReplyCode" data-name="sox::v4replycode">
+      <a href="../Sox/V4ReplyCode.html">V4ReplyCode</a>
+      
+    </li>
+  
+  <li class="parent " data-id="sox/Sox/V5" data-name="sox::v5">
+      <a href="../Sox/V5.html">V5</a>
+      
+        <ul>
+  
+  <li class=" " data-id="sox/Sox/V5/Request" data-name="sox::v5::request">
+      <a href="../Sox/V5/Request.html">Request</a>
+      
+    </li>
+  
+  <li class=" " data-id="sox/Sox/V5/Response" data-name="sox::v5::response">
+      <a href="../Sox/V5/Response.html">Response</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> Sox::<wbr>Client
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../Sox/Client.html">Sox::Client</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      sox/client.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28proxy_host%3AString%2Cproxy_port%3AInt32%2Cversion%3AUInt8%3DVERSION_5%2Cusername%3ANil%7CString%3Dnil%2Cpassword%3ANil%7CString%3Dnil%2Cuser_id%3AString%3D%22%22%29-class-method" class="signature"><strong>.new</strong>(proxy_host : String, proxy_port : Int32, version : UInt8 = <span class="t">VERSION_5</span>, username : Nil | String = <span class="n">nil</span>, password : Nil | String = <span class="n">nil</span>, user_id : String = <span class="s">&quot;&quot;</span>)</a>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#bind%28host%3AString%2Cport%3AInt32%29%3ATuple%28String%2CUInt16%29-instance-method" class="signature"><strong>#bind</strong>(host : String, port : Int32) : Tuple(String, UInt16)</a>
+        
+          <div class="summary"><p>BIND – returns the bound address/port; caller must then connect to it.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#connect%28host%3AString%2Cport%3AInt32%29%3ATCPSocket-instance-method" class="signature"><strong>#connect</strong>(host : String, port : Int32) : TCPSocket</a>
+        
+          <div class="summary"><p>CONNECT – returns a TCPSocket already connected to target</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#password%3AString%7CNil-instance-method" class="signature"><strong>#password</strong> : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#proxy_host%3AString-instance-method" class="signature"><strong>#proxy_host</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#proxy_port%3AInt32-instance-method" class="signature"><strong>#proxy_port</strong> : Int32</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#udp_associate%28host%3AString%7CNil%3Dnil%2Cport%3AInt32%7CNil%3Dnil%29%3AUDP%3A%3ASocket-instance-method" class="signature"><strong>#udp_associate</strong>(host : String | Nil = <span class="n">nil</span>, port : Int32 | Nil = <span class="n">nil</span>) : UDP::Socket</a>
+        
+          <div class="summary"><p>UDP ASSOCIATE – returns a UDP::Socket that wraps datagrams with SOCKS5 headers.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#user_id%3AString-instance-method" class="signature"><strong>#user_id</strong> : String</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#username%3AString%7CNil-instance-method" class="signature"><strong>#username</strong> : String | Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#version%3AUInt8-instance-method" class="signature"><strong>#version</strong> : UInt8</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(proxy_host:String,proxy_port:Int32,version:UInt8=VERSION_5,username:Nil|String=nil,password:Nil|String=nil,user_id:String=&quot;&quot;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(proxy_host : String, proxy_port : Int32, version : UInt8 = <span class="t">VERSION_5</span>, username : Nil | String = <span class="n">nil</span>, password : Nil | String = <span class="n">nil</span>, user_id : String = <span class="s">&quot;&quot;</span>)
+
+        <a class="method-permalink" href="#new%28proxy_host%3AString%2Cproxy_port%3AInt32%2Cversion%3AUInt8%3DVERSION_5%2Cusername%3ANil%7CString%3Dnil%2Cpassword%3ANil%7CString%3Dnil%2Cuser_id%3AString%3D%22%22%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="bind(host:String,port:Int32):Tuple(String,UInt16)-instance-method">
+      <div class="signature">
+        
+        def <strong>bind</strong>(host : String, port : Int32) : Tuple(String, UInt16)
+
+        <a class="method-permalink" href="#bind%28host%3AString%2Cport%3AInt32%29%3ATuple%28String%2CUInt16%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>BIND – returns the bound address/port; caller must then connect to it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="connect(host:String,port:Int32):TCPSocket-instance-method">
+      <div class="signature">
+        
+        def <strong>connect</strong>(host : String, port : Int32) : TCPSocket
+
+        <a class="method-permalink" href="#connect%28host%3AString%2Cport%3AInt32%29%3ATCPSocket-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>CONNECT – returns a TCPSocket already connected to target</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="password:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>password</strong> : String | Nil
+
+        <a class="method-permalink" href="#password%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="proxy_host:String-instance-method">
+      <div class="signature">
+        
+        def <strong>proxy_host</strong> : String
+
+        <a class="method-permalink" href="#proxy_host%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="proxy_port:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>proxy_port</strong> : Int32
+
+        <a class="method-permalink" href="#proxy_port%3AInt32-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="udp_associate(host:String|Nil=nil,port:Int32|Nil=nil):UDP::Socket-instance-method">
+      <div class="signature">
+        
+        def <strong>udp_associate</strong>(host : String | Nil = <span class="n">nil</span>, port : Int32 | Nil = <span class="n">nil</span>) : <a href="../Sox/UDP/Socket.html">UDP::Socket</a>
+
+        <a class="method-permalink" href="#udp_associate%28host%3AString%7CNil%3Dnil%2Cport%3AInt32%7CNil%3Dnil%29%3AUDP%3A%3ASocket-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>UDP ASSOCIATE – returns a UDP::Socket that wraps datagrams with SOCKS5 headers.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="user_id:String-instance-method">
+      <div class="signature">
+        
+        def <strong>user_id</strong> : String
+
+        <a class="method-permalink" href="#user_id%3AString-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="username:String|Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>username</strong> : String | Nil
+
+        <a class="method-permalink" href="#username%3AString%7CNil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="version:UInt8-instance-method">
+      <div class="signature">
+        
+        def <strong>version</strong> : UInt8
+
+        <a class="method-permalink" href="#version%3AUInt8-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

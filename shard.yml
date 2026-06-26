@@ -1,9 +1,14 @@
-name: sos
-version: 0.2.0
+name: sox
+version: 0.4.0
 
 authors:
   - Jack Thorne <jack@kilmer.co>
+  - Lily (OkaVatti) Parker <okavatti@proton.me>
 
-crystal: 0.33.0
+crystal: ">= 1.0.0"
 
 license: LGPLv3
+
+development_dependencies:
+  spec:
+    github: crystal-lang/crystal-spec

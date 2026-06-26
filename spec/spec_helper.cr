@@ -1,14 +1,58 @@
+# spec/spec_helper.cr
 require "spec"
 require "../src/sox"
 
-require "../src/sox/server.cr"
-require "../src/sox/client.cr"
-require "../src/sox/udp.cr"
+def wait_for_port(port : Int32, timeout : Time::Span = 1.second) : Bool
+  start = Time.instant
+  loop do
+    return true if Time.instant - start > timeout
+    begin
+      TCPSocket.new("127.0.0.1", port).close
+      return true
+    rescue
+      sleep 0.01.seconds
+    end
+  end
+end
 
-SSH_PORT    = rand(8000..10000)
-SSH_PROCESS = Process.new("ssh", ["-D", SSH_PORT.to_s, "-C", "-N", "127.0.0.1"])
-sleep(0.5) # # Waiting for ssh to start
+def with_echo_server(port = 0, &block : Int32 -> _)
+  server = TCPServer.new("127.0.0.1", port)
+  actual_port = server.local_address.port
+  spawn do
+    loop do
+      begin
+        client = server.accept
+        spawn do
+          IO.copy(client, client)
+        rescue
+          client.close
+        end
+      rescue
+        break
+      end
+    end
+  end
+  yield actual_port
+ensure
+  server.close if server && !server.closed?
+end
 
-at_exit {
-  SSH_PROCESS.kill
-}
+# Helper for UDP echo server
+def with_udp_echo_server(port = 0, &block : Int32 -> _)
+  server = UDPSocket.new
+  server.bind("127.0.0.1", port)
+  actual_port = server.local_address.port
+  spawn do
+    loop do
+      begin
+        data_str, sender_addr = server.receive(1024)
+        server.send(data_str, sender_addr)
+      rescue
+        break
+      end
+    end
+  end
+  yield actual_port
+ensure
+  server.close if server && !server.closed?
+end
